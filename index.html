@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>服禁＆貯金ダッシュボード</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --card-border: #262c38;
+      --text: #f3f5f7;
+      --muted: #98a2b3;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --danger: #f87171;
+      --amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 2px 2px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .big-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .unit {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #232833;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .sub-info {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .streak-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #062218;
+      white-space: nowrap;
+    }
+
+    .btn-primary:disabled {
+      background: var(--green-soft);
+      color: var(--green);
+      cursor: default;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #082032;
+      width: 100%;
+    }
+
+    .btn-ghost {
+      background: #232833;
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      flex: 1;
+    }
+
+    .btn-mini {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .goal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .saved-total {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0f131a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .full-input {
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #12161e;
+      border: 1px solid #202632;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .history-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #d0d5dd;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .backup-note {
+      margin: 8px 0 0;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 10px 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>服禁＆貯金ホーム</h1>
+      <span class="badge">2027年8月1日まで</span>
+    </header>
+
+    <!-- カウントダウン -->
+    <section class="card">
+      <div class="card-title">
+        <span>ゴールまでのカウントダウン</span>
+        <span id="elapsedPct">0%</span>
+      </div>
+      <div class="countdown-row">
+        <span class="big-num" id="daysLeft">--</span>
+        <span class="unit">日 残り</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="countdownBar"></div>
+      </div>
+      <div class="sub-info">
+        <span>開始: 2027/01/01</span>
+        <span>目標: 2027/08/01</span>
+      </div>
+    </section>
+
+    <!-- 毎日チェックイン -->
+    <section class="card">
+      <div class="card-title">
+        <span>連続「買わなかった！」達成</span>
+        <span id="todayStatus">未チェック</span>
+      </div>
+      <div class="streak-wrap">
+        <div class="countdown-row" style="margin:0;">
+          <span class="big-num" style="color: var(--amber);" id="streakCount">0</span>
+          <span class="unit">日連続</span>
+        </div>
+        <button class="btn btn-primary" id="checkinBtn" type="button">今日も我慢した！</button>
+      </div>
+    </section>
+
+    <!-- 貯金トラッカー -->
+    <section class="card">
+      <div class="card-title">
+        <span>我慢して貯まったお金</span>
+        <button class="btn-mini" id="editGoalBtn" type="button">目標を編集</button>
+      </div>
+      <div class="goal-row">
+        <span class="saved-total" id="savedTotal">¥0</span>
+        <span class="unit" id="goalLabel">/ 目標 ¥50,000</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalBar"></div>
+      </div>
+      <div class="sub-info">
+        <span id="goalPct">達成率 0%</span>
+        <span id="goalRemain">あと ¥50,000</span>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--card-border);margin:14px 0;" />
+
+      <div class="form-grid">
+        <select id="categoryInput" aria-label="カテゴリ">
+          <option value="服・ファッション">服・ファッション</option>
+          <option value="カフェ・外食">カフェ・外食</option>
+          <option value="コンビニ・その他">コンビニ・その他</option>
+        </select>
+        <input id="amountInput" type="number" inputmode="numeric" min="1" placeholder="金額 (例: 4500)" />
+      </div>
+      <input id="memoInput" class="full-input" type="text" placeholder="メモ (例: 古着ジャケット我慢した)" />
+      <button class="btn btn-accent" id="addRecordBtn" type="button">我慢した金額を記録する</button>
+
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <!-- ルール -->
+    <section class="card">
+      <div class="card-title"><span>衝動買い防止ルール</span></div>
+      <ul class="rules-list">
+        <li><strong>48時間クールダウン</strong>：欲しいと思ったら2日待ってから考える</li>
+        <li><strong>先に今ある服を着回す</strong>：新しく買う前に組み合わせを見直す</li>
+        <li><strong>浮いたお金は即記録</strong>：我慢の達成感をそのまま貯金に変える</li>
+      </ul>
+    </section>
+
+    <!-- バックアップ -->
+    <section class="card">
+      <div class="card-title"><span>データバックアップ（書き出し・復元）</span></div>
+      <div class="backup-actions">
+        <button class="btn btn-ghost" id="exportBtn" type="button">記録を書き出す</button>
+        <button class="btn btn-ghost" id="importBtn" type="button">記録を復元する</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none;" />
+      </div>
+      <p class="backup-note">
+        ※ 記録は端末のブラウザ内に自動保存されます。月1回ほどJSONファイルで保存しておくと安心です。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const START_DATE = new Date('2027-01-01T00:00:00+09:00');
+    const TARGET_DATE = new Date('2027-08-01T00:00:00+09:00');
+
+    const STORAGE_KEY = 'fukukin_dashboard_v1';
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return { goal: 50000, streak: 0, lastCheckin: null, records: [] };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          goal: typeof parsed.goal === 'number' && parsed.goal > 0 ? parsed.goal : 50000,
+          streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
+          lastCheckin: parsed.lastCheckin || null,
+          records: Array.isArray(parsed.records) ? parsed.records : []
+        };
+      } catch {
+        return { goal: 50000, streak: 0, lastCheckin: null, records: [] };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatYen(num) {
+      return '¥' + Math.round(num).toLocaleString('ja-JP');
+    }
+
+    function renderCountdown() {
+      const now = new Date();
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const totalDays = Math.max(1, Math.ceil((TARGET_DATE - START_DATE) / msPerDay));
+      const daysLeft = Math.max(0, Math.ceil((TARGET_DATE - now) / msPerDay));
+      const elapsed = Math.min(totalDays, Math.max(0, totalDays - daysLeft));
+      const pct = Math.min(100, Math.round((elapsed / totalDays) * 100));
+
+      document.getElementById('daysLeft').textContent = daysLeft;
+      document.getElementById('elapsedPct').textContent = `${pct}% 経過`;
+      document.getElementById('countdownBar').style.width = `${pct}%`;
+    }
+
+    function renderStreak() {
+      const today = getTodayStr();
+      const checkedToday = state.lastCheckin === today;
+
+      document.getElementById('streakCount').textContent = state.streak;
+      document.getElementById('todayStatus').textContent = checkedToday ? '本日達成済み ✓' : '未チェック';
+
+      const btn = document.getElementById('checkinBtn');
+      btn.disabled = checkedToday;
+      btn.textContent = checkedToday ? '達成済み！' : '今日も我慢した！';
+    }
+
+    function renderSavings() {
+      const total = state.records.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const pct = Math.min(100, Math.round((total / state.goal) * 100));
+      const remain = Math.max(0, state.goal - total);
+
+      document.getElementById('savedTotal').textContent = formatYen(total);
+      document.getElementById('goalLabel').textContent = `/ 目標 ${formatYen(state.goal)}`;
+      document.getElementById('goalBar').style.width = `${pct}%`;
+      document.getElementById('goalPct').textContent = `達成率 ${pct}%`;
+      document.getElementById('goalRemain').textContent = remain > 0 ? `あと ${formatYen(remain)}` : '目標達成！🎉';
+
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      if (state.records.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'empty-msg';
+        li.textContent = 'まだ記録がありません。我慢した金額を追加してみよう！';
+        list.appendChild(li);
+        return;
+      }
+
+      state.records.forEach((rec) => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+
+        const left = document.createElement('div');
+        left.className = 'history-left';
+
+        const memo = document.createElement('span');
+        memo.textContent = rec.memo || rec.category;
+
+        const meta = document.createElement('span');
+        meta.className = 'history-meta';
+        meta.textContent = `${rec.date} ・ ${rec.category}`;
+
+        left.appendChild(memo);
+        left.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'history-right';
+
+        const amt = document.createElement('span');
+        amt.textContent = `+${formatYen(rec.amount)}`;
+
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.type = 'button';
+        del.setAttribute('aria-label', '削除');
+        del.textContent = '×';
+        del.addEventListener('click', () => {
+          if (!confirm('この記録を削除しますか？')) return;
+          state.records = state.records.filter((item) => item.id !== rec.id);
+          saveState();
+          renderSavings();
+        });
+
+        right.appendChild(amt);
+        right.appendChild(del);
+
+        li.appendChild(left);
+        li.appendChild(right);
+        list.appendChild(li);
+      });
+    }
+
+    function renderAll() {
+      renderCountdown();
+      renderStreak();
+      renderSavings();
+    }
+
+    // チェックイン処理
+    document.getElementById('checkinBtn').addEventListener('click', () => {
+      const today = getTodayStr();
+      if (state.lastCheckin === today) return;
+
+      const yesterday = getYesterdayStr();
+      state.streak = state.lastCheckin === yesterday ? state.streak + 1 : 1;
+      state.lastCheckin = today;
+      saveState();
+      renderStreak();
+    });
+
+    // 目標金額の編集
+    document.getElementById('editGoalBtn').addEventListener('click', () => {
+      const input = prompt('新しい目標金額（円）を入力してください：', state.goal);
+      if (input === null) return;
+      const val = Number(input.replace(/,/g, '').trim());
+      if (!Number.isFinite(val) || val <= 0) {
+        alert('1以上の数字を入力してください。');
+        return;
+      }
+      state.goal = Math.round(val);
+      saveState();
+      renderSavings();
+    });
+
+    // 記録の追加
+    document.getElementById('addRecordBtn').addEventListener('click', () => {
+      const category = document.getElementById('categoryInput').value;
+      const amountEl = document.getElementById('amountInput');
+      const memoEl = document.getElementById('memoInput');
+      const amount = Number(amountEl.value);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert('金額を1円以上で入力してください。');
+        return;
+      }
+
+      const newRecord = {
+        id: Date.now(),
+        date: getTodayStr(),
+        category,
+        amount: Math.round(amount),
+        memo: memoEl.value.trim()
+      };
+
+      state.records.unshift(newRecord);
+      saveState();
+
+      amountEl.value = '';
+      memoEl.value = '';
+      renderSavings();
+    });
+
+    // バックアップ書き出し（JSONダウンロード）
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const backupData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        backupData[key] = localStorage.getItem(key);
+      }
+
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fukukin-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // バックアップ復元
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (typeof data !== 'object' || data === null) {
+            alert('ファイルの形式が正しくありません。');
+            return;
+          }
+          if (!confirm('現在の記録を上書きして復元しますか？')) return;
+
+          localStorage.clear();
+          Object.keys(data).forEach((key) => {
+            localStorage.setItem(key, data[key]);
+          });
+
+          alert('復元が完了しました！画面を更新します。');
+          location.reload();
+        } catch {
+          alert('読み込みに失敗しました。正しいJSONバックアップファイルか確認してください。');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
